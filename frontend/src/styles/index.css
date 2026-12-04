@@ -48,9 +48,10 @@ a {
   justify-content: space-between;
   padding: 1.75rem 2rem;
   border-bottom: 1px solid var(--border-color);
-  background: 
-    linear-gradient(135deg, rgba(10, 12, 18, 0.93) 0%, rgba(14, 18, 28, 0.88) 55%, rgba(18, 24, 38, 0.82) 100%), 
-    url('/saj.png') center/cover no-repeat;
+  background:
+    radial-gradient(circle at 15% 50%, rgba(10, 132, 255, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
+    linear-gradient(135deg, #0b0e14 0%, #121824 55%, #0d1118 100%);
   flex-wrap: wrap;
   gap: 1.5rem;
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
