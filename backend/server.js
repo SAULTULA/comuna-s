@@ -185,6 +185,59 @@ app.get(['/api/track', '/track'], async (req, res) => {
   }
 });
 
+const axios = require('axios');
+
+// Cache de estado en vivo de Delco Noticias (YouTube)
+let delcoLiveCache = { isLive: false, videoId: null, fetchedAt: 0 };
+const DELCO_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutos
+
+app.get(['/api/delco-live', '/delco-live'], async (req, res) => {
+  const isFresh = Date.now() - delcoLiveCache.fetchedAt < DELCO_CACHE_TTL_MS;
+  if (isFresh) {
+    return res.json({
+      isLive: delcoLiveCache.isLive,
+      videoId: delcoLiveCache.videoId,
+      cached: true,
+    });
+  }
+
+  try {
+    const response = await axios.get('https://www.youtube.com/@productoradelsol/live', {
+      timeout: 8000,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept-Language': 'es-AR,es;q=0.9',
+      },
+    });
+
+    const html = typeof response.data === 'string' ? response.data : '';
+    const isLive = /"isLive"\s*:\s*true/.test(html);
+    let videoId = null;
+
+    if (isLive) {
+      const canonicalMatch = html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})"/);
+      const idMatch = html.match(/"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"/);
+      videoId = (canonicalMatch && canonicalMatch[1]) || (idMatch && idMatch[1]) || null;
+    }
+
+    delcoLiveCache = {
+      isLive: Boolean(isLive && videoId),
+      videoId: isLive && videoId ? videoId : null,
+      fetchedAt: Date.now(),
+    };
+
+    res.json({
+      isLive: delcoLiveCache.isLive,
+      videoId: delcoLiveCache.videoId,
+      cached: false,
+    });
+  } catch (err) {
+    console.error('Error verificando vivo de Delco en YouTube:', err.message);
+    res.json({ isLive: false, videoId: null, error: true });
+  }
+});
+
 app.get(['/api/health', '/health'], (req, res) => res.json({ ok: true }));
 
 if (process.env.NODE_ENV !== 'production') {

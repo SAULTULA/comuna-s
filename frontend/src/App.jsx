@@ -7,6 +7,7 @@ import InstallButton from './components/InstallButton.jsx';
 import AdCarousel from './components/AdCarousel.jsx';
 import HeaderAdBanner from './components/HeaderAdBanner.jsx';
 import FloatingVisitorCounter from './components/FloatingVisitorCounter.jsx';
+import DelcoLiveButton from './components/DelcoLiveButton.jsx';
 
 /**
  * Los anuncios se cargan en runtime desde /ads/ads.json
@@ -38,25 +39,32 @@ export default function App() {
       <HeaderAdBanner ads={adsHeader} />
 
       <header className="app-header">
-        <div className="app-header__brand-wrapper">
-          <img 
-            src="/ccomunasnoti.png" 
-            alt="Comuna-S" 
-            className="app-header__logo" 
-          />
-          <div className="app-header__text">
-            <h1 className="app-header__title">Comuna-S</h1>
-            <p className="app-header__subtitle">
-              Desde Ingeniero Sajaroff, Dpto. Villaguay, Entre Ríos
-            </p>
+        <div className="app-header__top">
+          <div className="app-header__brand-wrapper">
+            <img 
+              src="/ccomunasnoti.png" 
+              alt="Comuna-S" 
+              className="app-header__logo" 
+            />
+            <div className="app-header__text">
+              <h1 className="app-header__title">Comuna-S</h1>
+              <p className="app-header__subtitle">
+                Desde Ingeniero Sajaroff, Dpto. Villaguay, Entre Ríos
+              </p>
+            </div>
+          </div>
+
+          <div className="app-header__counter">
+            <FloatingVisitorCounter />
           </div>
         </div>
 
-        <div className="app-header__right">
-          {/* Contador de visitas flotante nativo */}
-          <FloatingVisitorCounter />
+        <div className="app-header__bottom">
           <WeatherBar />
-          <InstallButton />
+          <div className="app-header__actions">
+            <DelcoLiveButton />
+            <InstallButton />
+          </div>
         </div>
       </header>
 
