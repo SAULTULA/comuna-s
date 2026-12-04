@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://comuna.radiosweb.com.ar/sitemap.xml
