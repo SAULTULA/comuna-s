@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './RadioCards.module.css';
 
-export default function RadioCards({ activeStationId, onActiveStationChange }) {
+export default function RadioCards({
+  activeStationId,
+  onActiveStationChange,
+  externalPlayingId,
+  externalVolume,
+  onExternalToggle,
+  onExternalVolumeChange,
+}) {
   const [stations, setStations] = useState([]);
-  const [playingId, setPlayingId] = useState(null);
-  const [volume, setVolume] = useState(0.8);
+  const [internalPlayingId, setInternalPlayingId] = useState(null);
+  const [internalVolume, setInternalVolume] = useState(0.8);
   const audioRef = useRef(null);
+
+  const isControlled = typeof onExternalToggle === 'function';
+  const playingId = isControlled ? externalPlayingId : internalPlayingId;
+  const volume = isControlled ? externalVolume : internalVolume;
+  const setVolume = isControlled ? onExternalVolumeChange : setInternalVolume;
 
   useEffect(() => {
     const apiUrl = import.meta.env.VITE_API_URL || '';
@@ -16,22 +28,25 @@ export default function RadioCards({ activeStationId, onActiveStationChange }) {
   }, []);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
-
-  const activeStation = stations.find((s) => s.id === playingId);
+    if (!isControlled && audioRef.current) audioRef.current.volume = volume;
+  }, [volume, isControlled]);
 
   async function handleToggle(station) {
     if (station.placeholder) return;
 
+    if (isControlled) {
+      onExternalToggle(station);
+      return;
+    }
+
     if (playingId === station.id) {
       audioRef.current?.pause();
-      setPlayingId(null);
+      setInternalPlayingId(null);
       onActiveStationChange(null);
       return;
     }
 
-    setPlayingId(station.id);
+    setInternalPlayingId(station.id);
     onActiveStationChange(station.id);
     
     if (audioRef.current) {
@@ -48,7 +63,7 @@ export default function RadioCards({ activeStationId, onActiveStationChange }) {
 
   return (
     <>
-      <audio ref={audioRef} onEnded={() => setPlayingId(null)} />
+      {!isControlled && <audio ref={audioRef} onEnded={() => setInternalPlayingId(null)} />}
       
       <section className={styles.radioSection}>
         <h2 className={styles.sectionTitle}>Radios en Vivo</h2>
